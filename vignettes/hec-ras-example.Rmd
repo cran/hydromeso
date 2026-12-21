@@ -17,7 +17,7 @@ library(hydromeso)
 
 HEC-RAS workflows commonly begin with paired depth and velocity GeoTIFFs.
 The package includes a compact pair derived from the 31 May 2022 HEC-RAS
-model output used by Cordero and Harris (Preprint). These are real hydraulic
+model output used by Cordero and Harris (2026). These are real hydraulic
 surfaces from the confluence of the Big Blue and Kansas Rivers near Manhattan,
 Kansas, rather than synthetic cells.
 
@@ -25,6 +25,9 @@ The source rasters were cropped to the detailed manuscript-map extent,
 aggregated from 3-foot to 18-foot cells, and converted from feet and feet per
 second to metres and metres per second. The raster coordinates remain in the
 source project's documented NAD 1983 (CORS96) StatePlane Kansas North system.
+
+If your HEC-RAS export is in feet and feet per second, convert it with
+`convert_hydraulic_units()` before classifying with the metric default scheme.
 
 ## Inspect the hydraulic inputs
 
@@ -63,7 +66,9 @@ plot_mesohabitat(
 ```
 
 The white background is outside the HEC-RAS wetted surface. Class IDs describe
-depth-velocity combinations; they are not habitat-quality scores.
+depth-velocity combinations; they are not habitat-quality scores. Each class
+keeps its palette colour even where it is absent from a map, and the colour
+table is stored in exported GeoTIFFs.
 
 ## Work with an area of interest
 
@@ -105,6 +110,14 @@ series <- classify_mesohabitat_series(
 )
 out <- file.path(tempdir(), "hecras_mesohabitat.tif")
 write_mesohabitat(series[[1]], out, sidecar = TRUE, overwrite = TRUE)
+```
+
+The categorical GeoTIFF keeps its class labels and colours. Reading it back
+gives the same summary, even for a custom scheme:
+
+```{r hecras-reread}
+reread <- terra::rast(out)
+summarize_mesohabitat(reread)[, c("class_id", "label", "area_m2")]
 ```
 
 Determine how dry HEC-RAS cells are represented before choosing

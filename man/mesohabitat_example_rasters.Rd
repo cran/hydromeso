@@ -15,7 +15,7 @@ A named list with \code{depth} and \code{velocity} rasters or file paths.
 }
 \description{
 Loads a compact pair of depth and velocity GeoTIFFs derived from the 31 May
-2022 HEC-RAS model output used by Cordero and Harris (Preprint). The sample
+2022 HEC-RAS model output used by Cordero and Harris (2026). The sample
 shows the Big Blue-Kansas Rivers confluence near Manhattan, Kansas. Source
 cells were cropped to the manuscript's detailed visualization extent,
 aggregated from 3-foot to 18-foot cells, and converted to metres and metres
@@ -27,7 +27,8 @@ x <- mesohabitat_example_rasters()
 classify_mesohabitat_raster(x$depth, x$velocity)
 }
 \references{
-Cordero, E. and Harris, A. (Preprint). \emph{Semi-Supervised and
-Supervised Machine Learning Approaches to Predicting Fluvial Mesohabitats
-from Satellite Data}. SSRN. \doi{10.2139/ssrn.7100727}.
+Cordero, E. and Harris, A. (2026). Satellite-based surface water change
+detection and mesohabitat classification at Big Blue—Kansas Rivers
+confluence. \emph{Ecological Informatics}, 99, 104110.
+\doi{10.1016/j.ecoinf.2026.104110}.
 }

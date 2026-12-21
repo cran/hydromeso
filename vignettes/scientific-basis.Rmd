@@ -11,8 +11,12 @@ vignette: >
 knitr::opts_chunk$set(fig.bg = "white", dev.args = list(bg = "white"))
 ```
 
+```{r setup, include=FALSE}
+library(hydromeso)
+```
+
 The default eight-class scheme implements the depth and velocity thresholds
-used by Cordero and Harris (Preprint), with the broader depth-velocity
+published by Cordero and Harris (2026), with the broader depth-velocity
 mesohabitat framework informed by Aadland (1993). Cordero and
 Harris define the exact eight rows implemented by the package, including
 “Faster than Raceway” and “Faster than Deep Pool.”
@@ -35,20 +39,37 @@ can move cells across sharp class thresholds.
 Users must document how dry cells are encoded. The default `dry_threshold =
 NULL` preserves the mathematical scheme, including Class 1 for zero depth and
 zero velocity. Classifying median hydraulic surfaces is not the same as taking
-the modal class through time. Class IDs are identifiers, not ecological ranks.
+the modal class through time, and with `na.rm = TRUE` the medians of a cell
+that is often dry describe only its wet scenarios; check the returned
+`valid_scenarios` count. Class IDs are identifiers, not ecological ranks.
+
+## Units
+
+The published thresholds are in metres and metres per second: 0.61 and 1.37 m,
+and 0.30 and 0.61 m/s. They are close to, but not equal to, 2 ft, 4.5 ft,
+1 ft/s, and 2 ft/s. After exact conversion with `convert_hydraulic_units()`,
+2 ft (0.6096 m) and 2 ft/s (0.6096 m/s) fall just below their thresholds,
+while 4.5 ft (1.3716 m) and 1 ft/s (0.3048 m/s) fall at or above theirs. The
+differences are under 5 mm and 5 mm/s.
+
+```{r units}
+ft <- convert_hydraulic_units(depth = c(2, 4.5), velocity = c(1, 2),
+                              depth_from = "ft", velocity_from = "ft/s")
+classify_mesohabitat_values(ft$depth, ft$velocity)
+```
 
 ## Default classification scheme
 
 ```{r scheme-figure, fig.cap="The exact eight-class depth-velocity scheme implemented by hydromeso."}
-library(hydromeso)
 plot_meso_scheme()
 ```
 
 ## References
 
-- Cordero, E. and Harris, A. (Preprint). *Semi-Supervised and Supervised
-  Machine Learning Approaches to Predicting Fluvial Mesohabitats from Satellite
-  Data*. SSRN. DOI: `10.2139/ssrn.7100727`.
+- Cordero, E. and Harris, A. (2026). Satellite-based surface water change
+  detection and mesohabitat classification at Big Blue—Kansas Rivers
+  confluence. *Ecological Informatics*, 99, 104110.
+  [doi:10.1016/j.ecoinf.2026.104110](https://doi.org/10.1016/j.ecoinf.2026.104110)
 - Aadland, L. P. (1993). Stream Habitat Types: Their Fish Assemblages and
   Relationship to Flow. *North American Journal of Fisheries Management*,
   13(4), 790–806.

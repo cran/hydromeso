@@ -48,18 +48,31 @@
     terra::project(velocity, depth, method = "bilinear")
 }
 
-.categorize_raster <- function(x, scheme) {
+.categorize_raster <- function(x, classes, palette = NULL) {
+  if (inherits(classes, "meso_scheme")) classes <- .classes_from_scheme(classes)
   names(x) <- "mesohabitat_class"
   levels(x) <- data.frame(
-    value = as.integer(scheme$rules$class_id),
-    mesohabitat = scheme$rules$label,
+    value = as.integer(classes$class_id),
+    mesohabitat = classes$label,
     stringsAsFactors = FALSE
   )
+  .set_class_colors(x, classes, palette)
+}
+
+# Attach a colour table keyed by class ID, so each class keeps its colour in R
+# plots and GIS software whichever classes are present.
+.set_class_colors <- function(x, classes, palette = NULL) {
+  if (is.null(palette)) palette <- .palette_for_classes(classes)
+  ct <- data.frame(value = as.integer(classes$class_id),
+                   col = unname(palette[classes$label]),
+                   stringsAsFactors = FALSE)
+  for (i in seq_len(terra::nlyr(x))) terra::coltab(x, layer = i) <- ct
   x
 }
 
-.class_datatype <- function(scheme) {
-  mx <- max(scheme$rules$class_id)
+.class_datatype <- function(classes) {
+  if (inherits(classes, "meso_scheme")) classes <- .classes_from_scheme(classes)
+  mx <- max(classes$class_id)
   if (mx <= 254L) "INT1U" else if (mx <= 65534L) "INT2U" else "INT4S"
 }
 
@@ -81,10 +94,12 @@
 #'   does not transform coordinates and emits a message.
 #' @param dry_threshold,invalid Classification controls.
 #' @param filename Optional output filename.
-#' @param overwrite Permit overwriting `filename`.
+#' @param overwrite Permit overwriting `filename`. When `FALSE` (default), an
+#'   existing file is never replaced.
 #' @param ... Additional [terra::writeRaster()] options.
 #' @return A categorical integer `SpatRaster` on the (possibly AOI-cropped)
-#'   depth geometry, with a complete class table.
+#'   depth geometry, with a complete class table and a colour table keyed by
+#'   class ID. Both are kept when the raster is written to GeoTIFF.
 #' @seealso [classify_mesohabitat_series()], [write_mesohabitat()]
 #' @examples
 #' d <- terra::rast(nrows = 2, ncols = 4, xmin = 0, xmax = 4, ymin = 0, ymax = 2,
@@ -105,6 +120,12 @@ classify_mesohabitat_raster <- function(depth, velocity = NULL,
                                         filename = "", overwrite = FALSE, ...) {
   scheme <- .check_scheme(scheme)
   align <- match.arg(align); invalid <- match.arg(invalid)
+  if (!is.character(filename) || length(filename) != 1L || is.na(filename)) {
+    stop("`filename` must be one path or \"\".", call. = FALSE)
+  }
+  if (nzchar(filename) && file.exists(filename) && !isTRUE(overwrite)) {
+    stop("Output exists and `overwrite = FALSE`: ", filename, call. = FALSE)
+  }
   source <- .as_rast(depth, "depth")
   if (is.null(velocity)) {
     if (is.null(depth_layer) || is.null(velocity_layer)) {
@@ -144,7 +165,7 @@ classify_mesohabitat_raster <- function(depth, velocity = NULL,
   out <- do.call(terra::lapp, args)
   out <- .categorize_raster(out, scheme)
   if (nzchar(filename)) {
-    out <- terra::writeRaster(out, filename, overwrite = TRUE,
+    out <- terra::writeRaster(out, filename, overwrite = isTRUE(overwrite),
                               datatype = .class_datatype(scheme),
                               gdal = "COMPRESS=LZW", ...)
   }

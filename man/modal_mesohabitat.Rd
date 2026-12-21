@@ -4,7 +4,12 @@
 \alias{modal_mesohabitat}
 \title{Modal mesohabitat across scenarios}
 \usage{
-modal_mesohabitat(x, ties = c("NA", "lowest_class"), na.rm = TRUE)
+modal_mesohabitat(
+  x,
+  ties = c("NA", "lowest_class"),
+  na.rm = TRUE,
+  scheme = NULL
+)
 }
 \arguments{
 \item{x}{A classified multilayer \code{SpatRaster}.}
@@ -12,6 +17,8 @@ modal_mesohabitat(x, ties = c("NA", "lowest_class"), na.rm = TRUE)
 \item{ties}{\code{"NA"} (default) or \code{"lowest_class"}.}
 
 \item{na.rm}{Ignore missing scenarios.}
+
+\item{scheme}{Optional \code{meso_scheme} that defines the output classes.}
 }
 \value{
 A single categorical \code{SpatRaster}.
@@ -19,4 +26,16 @@ A single categorical \code{SpatRaster}.
 \description{
 Computes the most frequent nominal class per cell. It never calculates a
 numeric median of class IDs.
+}
+\details{
+Class labels come from \code{scheme} when given, and otherwise from the category
+tables of the layers in \code{x}, so a classification read back from a file keeps
+its labels. All categorical layers must share one class table.
+}
+\examples{
+d <- terra::rast(nrows = 1, ncols = 2, vals = c(0.2, 0.8), crs = "EPSG:32615")
+v <- terra::rast(d); terra::values(v) <- c(0.1, 0.4)
+s <- classify_mesohabitat_series(list(a = d, b = d, c = d * 2),
+                                 list(a = v, b = v, c = v))
+modal_mesohabitat(s)
 }

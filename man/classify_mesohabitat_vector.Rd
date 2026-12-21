@@ -31,7 +31,9 @@ classify_mesohabitat_vector(
 \item{...}{Additional arguments passed to \code{\link[terra:vect]{terra::vect()}} for a path.}
 }
 \value{
-A \code{terra::SpatVector} with integer class and label attributes.
+A \code{terra::SpatVector} with an integer class attribute and an
+unordered factor label attribute, matching the table classifier. Vector
+file formats store the label as text.
 }
 \description{
 Geometry, CRS, feature order, and existing attributes are retained. Points,

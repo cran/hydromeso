@@ -24,11 +24,37 @@ convert_hydraulic_units(
 A list with converted \code{depth} and \code{velocity}.
 }
 \description{
-Explicitly converts values before classification. The default scheme remains
-defined at exactly 0.61 and 1.37 m and 0.30 and 0.61 m/s; converted imperial
-values can differ slightly at rounded published boundaries.
+Explicitly converts values before classification, using exact factors
+(1 ft = 0.3048 m).
+}
+\details{
+The default scheme is defined in metres and metres per second, at exactly
+0.61 and 1.37 m and 0.30 and 0.61 m/s, as published by Cordero and Harris
+(2026). These values are close to, but not equal to, 2 ft, 4.5 ft, 1 ft/s,
+and 2 ft/s, so imperial data recorded exactly on one of those round values
+convert to just below or just above the metric threshold:
+\itemize{
+\item 2 ft = 0.6096 m, below 0.61 m: shallow, not medium.
+\item 4.5 ft = 1.3716 m, at or above 1.37 m: deep.
+\item 1 ft/s = 0.3048 m/s, at or above 0.30 m/s: moderate.
+\item 2 ft/s = 0.6096 m/s, below 0.61 m/s: moderate, not fast.
+}
+
+The differences are under 5 mm and 5 mm/s and only matter for values within
+that distance of a threshold. To classify with round imperial boundaries
+instead, build a custom scheme in feet with \code{\link[=meso_scheme]{meso_scheme()}} and classify the
+unconverted values; report it as a variant of the published scheme.
 }
 \examples{
 convert_hydraulic_units(depth = 2, velocity = 1,
                         depth_from = "ft", velocity_from = "ft/s")
+}
+\references{
+Cordero, E. and Harris, A. (2026). Satellite-based surface water change
+detection and mesohabitat classification at Big Blue—Kansas Rivers
+confluence. \emph{Ecological Informatics}, 99, 104110.
+\doi{10.1016/j.ecoinf.2026.104110}.
+}
+\seealso{
+\code{\link[=meso_scheme_default]{meso_scheme_default()}}, \code{\link[=meso_scheme]{meso_scheme()}}
 }

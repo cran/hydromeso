@@ -10,8 +10,8 @@ plot_mesohabitat(
   velocity_col = "velocity",
   class_col = "mesohabitat_class",
   label_col = "mesohabitat",
-  scheme = .scheme_from_object(x),
-  palette = mesohabitat_palette(scheme),
+  scheme = NULL,
+  palette = NULL,
   legend = TRUE,
   legend_ncol = 4,
   legend_cex = 0.75,
@@ -25,9 +25,11 @@ plot_mesohabitat(
 
 \item{class_col, label_col}{Classification columns.}
 
-\item{scheme}{A \code{meso_scheme}.}
+\item{scheme}{Optional \code{meso_scheme}. By default the classes are recovered
+from \code{x} (see \code{\link[=summarize_mesohabitat]{summarize_mesohabitat()}}).}
 
-\item{palette}{Named colors.}
+\item{palette}{Named colors keyed by class label. Defaults to
+\code{\link[=mesohabitat_palette]{mesohabitat_palette()}} colours for the classes of \code{x}.}
 
 \item{legend}{Show one shared legend below the plot or plot panels.}
 
@@ -41,5 +43,11 @@ plot_mesohabitat(
 \code{x}, invisibly.
 }
 \description{
-Plot classified mesohabitat output
+Each class is drawn in its own palette colour, matched by class ID, so
+colours agree with the shared legend even when some classes are absent from
+a map or a scenario panel.
+}
+\examples{
+tab <- classify_mesohabitat_table(hydromeso_example, "depth", "velocity")
+plot_mesohabitat(tab)
 }

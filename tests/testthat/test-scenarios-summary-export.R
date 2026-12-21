@@ -20,7 +20,8 @@ test_that("scenario pairing is safe and outputs named categorical layers", {
 
 test_that("median hydraulics are classified and modal ties are explicit", {
   z <- make_scenarios(); got <- mesohabitat_from_median_hydraulics(z$d, z$v)
-  expect_named(got, c("median_depth", "median_velocity", "mesohabitat_from_median_hydraulics"))
+  expect_named(got, c("median_depth", "median_velocity", "valid_scenarios",
+                      "mesohabitat_from_median_hydraulics"))
   expect_equal(as.numeric(terra::values(got$median_depth)[1, 1]), 0.3)
   s <- classify_mesohabitat_series(z$d, z$v)
   expect_true(anyNA(terra::values(modal_mesohabitat(s, ties = "NA"))))
@@ -59,7 +60,9 @@ test_that("polygon and line summaries report physical measures", {
 test_that("raster comparisons report transitions and changed percentage", {
   z <- make_scenarios(); r <- classify_mesohabitat_series(z$d, z$v)
   cmp <- compare_mesohabitat(r[[1]], r[[2]])
-  expect_named(cmp, c("transitions", "gains", "losses", "unchanged_area_m2", "percentage_changed"))
+  expect_named(cmp, c("transitions", "gains", "losses", "unchanged_area_m2",
+                      "newly_unclassified_area_m2", "newly_classified_area_m2",
+                      "percentage_changed"))
   expect_true(cmp$percentage_changed >= 0 && cmp$percentage_changed <= 100)
 })
 

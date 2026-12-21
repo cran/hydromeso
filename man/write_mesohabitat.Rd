@@ -10,7 +10,7 @@ write_mesohabitat(
   overwrite = FALSE,
   sidecar = TRUE,
   create_dir = FALSE,
-  scheme = .scheme_from_object(x),
+  scheme = NULL,
   ...
 )
 }
@@ -25,7 +25,7 @@ write_mesohabitat(
 
 \item{create_dir}{Create missing parent directories only when \code{TRUE}.}
 
-\item{scheme}{A \code{meso_scheme} used for the sidecar.}
+\item{scheme}{Optional \code{meso_scheme} used for the sidecar.}
 
 \item{...}{Format-specific writer arguments.}
 }
@@ -36,4 +36,16 @@ The normalized output path, invisibly.
 Dispatches to a categorical GeoTIFF or other raster format, a \code{terra} vector
 format, or CSV. Shapefile output uses short safe class field names to avoid
 silent truncation.
+}
+\details{
+Raster output keeps the class table and a colour table keyed by class ID, so
+GIS software shows the same labels and colours as R. The optional sidecar CSV
+records the full rule table of the classification scheme. When no scheme is
+supplied, it is recovered from the object (see \code{\link[=summarize_mesohabitat]{summarize_mesohabitat()}});
+if only class IDs and labels can be recovered, the sidecar lists those.
+}
+\examples{
+tab <- classify_mesohabitat_table(hydromeso_example, "depth", "velocity")
+out <- file.path(tempdir(), "mesohabitat.csv")
+write_mesohabitat(tab, out, overwrite = TRUE)
 }

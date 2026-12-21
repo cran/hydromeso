@@ -3,7 +3,11 @@
 
 <!-- badges: start -->
 
-Development status: version 0.1.0; not yet on CRAN. <!-- badges: end -->
+[![CRAN
+status](https://www.r-pkg.org/badges/version/hydromeso)](https://CRAN.R-project.org/package=hydromeso)
+[![CRAN
+downloads](https://cranlogs.r-pkg.org/badges/grand-total/hydromeso)](https://CRAN.R-project.org/package=hydromeso)
+<!-- badges: end -->
 
 `hydromeso` classifies water depth and velocity into nominal fluvial
 hydraulic mesohabitat categories. It supports numeric values, ordinary
@@ -13,9 +17,17 @@ runtime dependency is `terra`.
 
 ## Installation
 
+Install the released version from CRAN:
+
 ``` r
-# From a local source checkout:
-install.packages("hydromeso", repos = NULL, type = "source")
+install.packages("hydromeso")
+```
+
+Or install the development version from GitHub:
+
+``` r
+# install.packages("remotes")
+remotes::install_github("el-cordero/hydromeso")
 ```
 
 ## Default classification
@@ -88,7 +100,7 @@ classified_points
 #> extent      : 500000, 500170, 4400000, 4400170  (xmin, xmax, ymin, ymax)
 #> coord. ref. : WGS 84 / UTM zone 15N (EPSG:32615)
 #> names       : depth velocity mesohabitat_class  mesohabitat
-#> type        : <num>    <num>             <int>        <chr>
+#> type        : <num>    <num>             <int>       <fact>
 #> values      :   0.2      0.1                 1 Shallow Pool
 #>                 0.8      0.1                 2  Medium Pool
 #>                 1.5      0.1                 3    Deep Pool
@@ -105,6 +117,7 @@ classes
 #> extent      : 1725550, 1733560, 312049.5, 316189.5  (xmin, xmax, ymin, ymax)
 #> coord. ref. : +proj=lcc +lat_0=38.3333333333333 +lon_0=-98 +lat_1=38.7166666666667 +lat_2=39.7833333333333 +x_0=400000 +y_0=0 +ellps=GRS80 +units=us-ft +no_defs
 #> source(s)   : memory
+#> color table : 1
 #> categories  : mesohabitat
 #> name        :           mesohabitat
 #> min value   :          Shallow Pool
@@ -156,12 +169,18 @@ how dry cells are represented in their own HEC-RAS or other model
 outputs; `dry_threshold = NULL` preserves the exact scheme and
 classifies zero depth and zero velocity as Class 1.
 
-The default eight-class table is from Cordero and Harris (Preprint),
-*Semi-Supervised and Supervised Machine Learning Approaches to
-Predicting Fluvial Mesohabitats from Satellite Data*, DOI:
-`10.2139/ssrn.7100727`. The broader framework is informed by Aadland
-(1993), *Stream Habitat Types: Their Fish Assemblages and Relationship
-to Flow*, DOI: `10.1577/1548-8675(1993)013<0790:SHTTFA>2.3.CO;2`.
+The default eight-class scheme is described in:
+
+> Cordero, E. and Harris, A. (2026). Satellite-based surface water
+> change detection and mesohabitat classification at Big Blue—Kansas
+> Rivers confluence. *Ecological Informatics*, 99, 104110.
+> [doi:10.1016/j.ecoinf.2026.104110](https://doi.org/10.1016/j.ecoinf.2026.104110)
+
+The broader framework is informed by Aadland (1993), *Stream Habitat
+Types: Their Fish Assemblages and Relationship to Flow*,
+[doi:10.1577/1548-8675(1993)013\<0790:SHTTFA\>2.3.CO;2](https://doi.org/10.1577/1548-8675(1993)013%3C0790:SHTTFA%3E2.3.CO;2).
+
+To cite the package and the scheme, run `citation("hydromeso")`.
 
 Source code and issue tracking are available at
 [github.com/el-cordero/hydromeso](https://github.com/el-cordero/hydromeso).

@@ -4,20 +4,57 @@
 \alias{compare_mesohabitat}
 \title{Compare two classified mesohabitat rasters}
 \usage{
-compare_mesohabitat(before, after, align = c("error", "after_to_before"))
+compare_mesohabitat(
+  before,
+  after,
+  align = c("error", "after_to_before"),
+  include_unclassified = TRUE
+)
 }
 \arguments{
-\item{before, after}{Single-layer classified \code{SpatRaster} objects.}
+\item{before, after}{Single-layer classified \code{SpatRaster} objects or raster
+paths. Both must use the same class table.}
 
 \item{align}{\code{"error"} (default) or \code{"after_to_before"}; explicit alignment
 uses nearest-neighbor resampling because class values are categorical.}
+
+\item{include_unclassified}{If \code{TRUE} (default), cells classified in only
+one raster are included in the transitions, gains, losses, and percentage
+changed. If \code{FALSE}, only cells classified in both rasters are compared.}
 }
 \value{
-A list of ordinary data frames and scalar area metrics.
+A list with:
+\describe{
+\item{\code{transitions}}{One row per observed \code{from_class}/\code{to_class} pair,
+with labels, cell counts, and area in square metres. \code{NA} classes
+denote unclassified cells.}
+\item{\code{gains}, \code{losses}}{Area gained and lost by each class.}
+\item{\code{unchanged_area_m2}}{Area classified identically in both rasters.}
+\item{\code{newly_unclassified_area_m2}}{Area classified in \code{before} but not
+in \code{after}.}
+\item{\code{newly_classified_area_m2}}{Area classified in \code{after} but not in
+\code{before}.}
+\item{\code{percentage_changed}}{Changed area as a percentage of all compared
+area.}
+}
 }
 \description{
-Reports nominal transitions, gains and losses by class, unchanged area, and
-percentage changed. Numeric differences between IDs are never interpreted.
+Reports nominal transitions, gains and losses by class, unchanged area, area
+that became classified or unclassified, and percentage changed. Numeric
+differences between IDs are never interpreted.
+}
+\details{
+Cells classified in one raster but missing (\code{NA}) in the other are reported
+as transitions to or from an unclassified state, labelled \code{NA}. In hydraulic
+scenario work these are usually cells that dried or newly wetted, or cells
+outside one model's wetted domain. By default they count as change: area that
+leaves a class for an unclassified state is a loss for that class.
+}
+\examples{
+h <- mesohabitat_example_rasters()
+low <- classify_mesohabitat_raster(h$depth, h$velocity)
+high <- classify_mesohabitat_raster(h$depth * 1.25, h$velocity * 1.15)
+compare_mesohabitat(low, high)$percentage_changed
 }
 \seealso{
 \code{\link[=summarize_mesohabitat]{summarize_mesohabitat()}}

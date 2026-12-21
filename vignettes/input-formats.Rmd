@@ -15,8 +15,11 @@ knitr::opts_chunk$set(fig.bg = "white", dev.args = list(bg = "white"))
 library(hydromeso)
 ```
 
-Data frames and matrices use named or positional field selection. CSV files are
-read with base R. Existing columns and row order are retained.
+Data frames and matrices use named or positional field selection. Delimited
+files are read with base R: `.csv` with `utils::read.csv()`, `.tsv` with
+`utils::read.delim()`, and other extensions with `utils::read.table()`.
+Apostrophes and `#` in text fields are kept. Existing columns and row order are
+retained.
 
 ```{r}
 classify_mesohabitat_table(hydromeso_example, 3, 4)

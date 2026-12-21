@@ -30,3 +30,6 @@ The scheme, invisibly.
 \description{
 Plot a mesohabitat classification scheme
 }
+\examples{
+plot_meso_scheme()
+}

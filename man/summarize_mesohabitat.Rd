@@ -9,7 +9,8 @@ summarize_mesohabitat(
   class_col = "mesohabitat_class",
   label_col = "mesohabitat",
   denominator = c("classified", "non_na", "mask"),
-  analysis_mask = NULL
+  analysis_mask = NULL,
+  scheme = NULL
 )
 }
 \arguments{
@@ -17,11 +18,15 @@ summarize_mesohabitat(
 
 \item{class_col, label_col}{Classification field names for tables/vectors.}
 
-\item{denominator}{Raster percentage denominator: \code{"classified"},
-\code{"non_na"}, or \code{"mask"}. The first two are equivalent for a classified
-raster; \code{"mask"} uses \code{analysis_mask} area.}
+\item{denominator}{Raster percentage denominator. \code{"classified"} (default)
+uses the total classified area. \code{"non_na"} is an alias of \code{"classified"},
+kept for compatibility. \code{"mask"} uses the area of \code{analysis_mask}, for
+example the wetted model domain, so unclassified cells inside it count.}
 
-\item{analysis_mask}{Optional raster mask.}
+\item{analysis_mask}{Optional raster mask on the same geometry as \code{x}; its
+non-missing cells define the denominator for \code{denominator = "mask"}.}
+
+\item{scheme}{Optional \code{meso_scheme} that defines the classes to report.}
 }
 \value{
 An ordinary data frame.
@@ -29,6 +34,18 @@ An ordinary data frame.
 \description{
 Summarizes classified tables, vectors, rasters, and raster scenarios. Raster
 areas use \code{\link[terra:cellSize]{terra::cellSize()}} and are valid for projected or geographic grids.
+}
+\details{
+Class labels are taken from \code{scheme} when given. Otherwise they come from the
+object itself: the category table of a classified raster, or the class and
+label columns of a table or vector. Results therefore stay correctly labelled
+after a classified raster has been written to a file and read back. For a
+table or vector classified with a custom scheme, supply \code{scheme} to list
+classes with no records as well.
+}
+\examples{
+tab <- classify_mesohabitat_table(hydromeso_example, "depth", "velocity")
+summarize_mesohabitat(tab)
 }
 \seealso{
 \code{\link[=compare_mesohabitat]{compare_mesohabitat()}}

@@ -22,13 +22,29 @@ mesohabitat_from_median_hydraulics(
 \item{...}{Passed to \code{\link[=classify_mesohabitat_raster]{classify_mesohabitat_raster()}}.}
 }
 \value{
-A named list containing \code{median_depth}, \code{median_velocity}, and
-\code{mesohabitat_from_median_hydraulics}.
+A named list containing \code{median_depth}, \code{median_velocity},
+\code{valid_scenarios}, and \code{mesohabitat_from_median_hydraulics}.
 }
 \description{
 Calculates cellwise median depth and median velocity, then classifies those
 hydraulic surfaces. This is not a numeric median of nominal class IDs and
 should not be called "median mesohabitat".
+}
+\details{
+Depth and velocity medians are calculated separately, so the two medians in
+a cell can come from different scenarios. With \code{na.rm = TRUE}, a cell's
+medians use only the scenarios in which it has values. For a cell that is dry
+(\code{NA}) in most scenarios, the medians then describe its rare wet conditions,
+not typical conditions. The returned \code{valid_scenarios} layer counts the
+scenarios with both depth and velocity in each cell; use it to mask cells
+with too few, for example with \code{terra::mask()}. With \code{na.rm = FALSE}, any
+missing scenario makes the cell \code{NA}.
+}
+\examples{
+d <- terra::rast(nrows = 1, ncols = 2, vals = c(0.2, 0.8), crs = "EPSG:32615")
+v <- terra::rast(d); terra::values(v) <- c(0.1, 0.4)
+d2 <- d * 1.5; v2 <- v * 1.5
+mesohabitat_from_median_hydraulics(list(a = d, b = d2), list(a = v, b = v2))
 }
 \seealso{
 \code{\link[=classify_mesohabitat_series]{classify_mesohabitat_series()}}, \code{\link[=modal_mesohabitat]{modal_mesohabitat()}}

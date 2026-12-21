@@ -80,8 +80,10 @@
 #'   infinite observations. Values are never clamped or replaced with zero.
 #' @return A data frame containing depth, velocity, integer
 #'   `mesohabitat_class`, and unordered factor `mesohabitat`.
-#' @references Cordero, E. and Harris, A. (Preprint). SSRN.
-#'   \doi{10.2139/ssrn.7100727}.
+#' @references Cordero, E. and Harris, A. (2026). Satellite-based surface water change
+#' detection and mesohabitat classification at Big Blue—Kansas Rivers
+#' confluence. *Ecological Informatics*, 99, 104110.
+#' \doi{10.1016/j.ecoinf.2026.104110}.
 #' @seealso [classify_mesohabitat()], [classify_mesohabitat_table()],
 #'   [convert_hydraulic_units()]
 #' @examples

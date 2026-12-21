@@ -10,24 +10,26 @@ meso_scheme_default()
 A validated \code{meso_scheme} with eight nominal classes.
 }
 \description{
-Returns the exact depth-velocity classification used by Cordero and Harris
-(Preprint). The broader depth-velocity framework is informed by Aadland (1993),
-whose paper describes six habitat types and should not be read as the source
-of the two added high-velocity class names. Inputs must be metres and metres
-per second unless explicitly converted before classification.
+Returns the exact depth-velocity classification published by Cordero and
+Harris (2026). The broader depth-velocity framework is informed by Aadland
+(1993), whose paper describes six habitat types and should not be read as
+the source of the two added high-velocity class names. Inputs must be metres
+and metres per second unless explicitly converted before classification; see
+\code{\link[=convert_hydraulic_units]{convert_hydraulic_units()}} for how imperial values fall at the thresholds.
 }
 \examples{
 meso_scheme_default()
 }
 \references{
-Cordero, E. and Harris, A. (Preprint). \emph{Semi-Supervised and Supervised Machine
-Learning Approaches to Predicting Fluvial Mesohabitats from Satellite Data}.
-SSRN. \doi{10.2139/ssrn.7100727}.
+Cordero, E. and Harris, A. (2026). Satellite-based surface water change
+detection and mesohabitat classification at Big Blue—Kansas Rivers
+confluence. \emph{Ecological Informatics}, 99, 104110.
+\doi{10.1016/j.ecoinf.2026.104110}.
 
 Aadland, L. P. (1993). Stream Habitat Types: Their Fish Assemblages and
 Relationship to Flow. \emph{North American Journal of Fisheries Management},
 13, 790-806. \doi{10.1577/1548-8675(1993)013<0790:SHTTFA>2.3.CO;2}.
 }
 \seealso{
-\code{\link[=meso_scheme]{meso_scheme()}}, \code{\link[=plot_meso_scheme]{plot_meso_scheme()}}
+\code{\link[=meso_scheme]{meso_scheme()}}, \code{\link[=plot_meso_scheme]{plot_meso_scheme()}}, \code{\link[=convert_hydraulic_units]{convert_hydraulic_units()}}
 }

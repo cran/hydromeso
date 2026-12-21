@@ -37,8 +37,10 @@ velocity are classified mathematically (Class 1 under the default scheme).
 classify_mesohabitat_values(c(0.2, 0.61, 1.37), c(0.1, 0.61, 0.3))
 }
 \references{
-Cordero, E. and Harris, A. (Preprint). SSRN.
-\doi{10.2139/ssrn.7100727}.
+Cordero, E. and Harris, A. (2026). Satellite-based surface water change
+detection and mesohabitat classification at Big Blue—Kansas Rivers
+confluence. \emph{Ecological Informatics}, 99, 104110.
+\doi{10.1016/j.ecoinf.2026.104110}.
 }
 \seealso{
 \code{\link[=classify_mesohabitat]{classify_mesohabitat()}}, \code{\link[=classify_mesohabitat_table]{classify_mesohabitat_table()}},

@@ -16,8 +16,7 @@ library(hydromeso)
 ```
 
 `hydromeso` classifies depth and velocity into nominal hydraulic mesohabitats.
-Install a local source package with `install.packages(path, repos = NULL,
-type = "source")`.
+Install it from CRAN with `install.packages("hydromeso")`.
 
 ## Exact default table
 

@@ -87,13 +87,27 @@ classify_mesohabitat_series <- function(depth, velocity, scenario_names = NULL,
 #' hydraulic surfaces. This is not a numeric median of nominal class IDs and
 #' should not be called "median mesohabitat".
 #'
+#' Depth and velocity medians are calculated separately, so the two medians in
+#' a cell can come from different scenarios. With `na.rm = TRUE`, a cell's
+#' medians use only the scenarios in which it has values. For a cell that is dry
+#' (`NA`) in most scenarios, the medians then describe its rare wet conditions,
+#' not typical conditions. The returned `valid_scenarios` layer counts the
+#' scenarios with both depth and velocity in each cell; use it to mask cells
+#' with too few, for example with `terra::mask()`. With `na.rm = FALSE`, any
+#' missing scenario makes the cell `NA`.
+#'
 #' @param depth,velocity Multilayer `SpatRaster` objects or scenario lists.
 #' @param na.rm Remove missing values in the cellwise medians.
 #' @param scheme A `meso_scheme`.
 #' @param ... Passed to [classify_mesohabitat_raster()].
-#' @return A named list containing `median_depth`, `median_velocity`, and
-#'   `mesohabitat_from_median_hydraulics`.
+#' @return A named list containing `median_depth`, `median_velocity`,
+#'   `valid_scenarios`, and `mesohabitat_from_median_hydraulics`.
 #' @seealso [classify_mesohabitat_series()], [modal_mesohabitat()]
+#' @examples
+#' d <- terra::rast(nrows = 1, ncols = 2, vals = c(0.2, 0.8), crs = "EPSG:32615")
+#' v <- terra::rast(d); terra::values(v) <- c(0.1, 0.4)
+#' d2 <- d * 1.5; v2 <- v * 1.5
+#' mesohabitat_from_median_hydraulics(list(a = d, b = d2), list(a = v, b = v2))
 #' @export
 mesohabitat_from_median_hydraulics <- function(depth, velocity, na.rm = TRUE,
                                                scheme = meso_scheme_default(), ...) {
@@ -106,9 +120,10 @@ mesohabitat_from_median_hydraulics <- function(depth, velocity, na.rm = TRUE,
   }
   md <- terra::app(ds, stats::median, na.rm = na.rm); names(md) <- "median_depth"
   mv <- terra::app(vs, stats::median, na.rm = na.rm); names(mv) <- "median_velocity"
+  n_valid <- sum(!is.na(ds) & !is.na(vs)); names(n_valid) <- "valid_scenarios"
   cls <- classify_mesohabitat_raster(md, mv, scheme = scheme, ...)
   names(cls) <- "mesohabitat_from_median_hydraulics"
-  list(median_depth = md, median_velocity = mv,
+  list(median_depth = md, median_velocity = mv, valid_scenarios = n_valid,
        mesohabitat_from_median_hydraulics = cls)
 }
 
@@ -117,14 +132,34 @@ mesohabitat_from_median_hydraulics <- function(depth, velocity, na.rm = TRUE,
 #' Computes the most frequent nominal class per cell. It never calculates a
 #' numeric median of class IDs.
 #'
+#' Class labels come from `scheme` when given, and otherwise from the category
+#' tables of the layers in `x`, so a classification read back from a file keeps
+#' its labels. All categorical layers must share one class table.
+#'
 #' @param x A classified multilayer `SpatRaster`.
 #' @param ties `"NA"` (default) or `"lowest_class"`.
 #' @param na.rm Ignore missing scenarios.
+#' @param scheme Optional `meso_scheme` that defines the output classes.
 #' @return A single categorical `SpatRaster`.
+#' @examples
+#' d <- terra::rast(nrows = 1, ncols = 2, vals = c(0.2, 0.8), crs = "EPSG:32615")
+#' v <- terra::rast(d); terra::values(v) <- c(0.1, 0.4)
+#' s <- classify_mesohabitat_series(list(a = d, b = d, c = d * 2),
+#'                                  list(a = v, b = v, c = v))
+#' modal_mesohabitat(s)
 #' @export
-modal_mesohabitat <- function(x, ties = c("NA", "lowest_class"), na.rm = TRUE) {
+modal_mesohabitat <- function(x, ties = c("NA", "lowest_class"), na.rm = TRUE,
+                              scheme = NULL) {
   if (!inherits(x, "SpatRaster") || terra::nlyr(x) < 1L) stop("`x` must be a SpatRaster.", call. = FALSE)
   ties <- match.arg(ties)
+  layer_classes <- lapply(seq_len(terra::nlyr(x)), function(i) .classes_from_raster(x[[i]]))
+  layer_classes <- Filter(Negate(is.null), layer_classes)
+  if (length(layer_classes) > 1L &&
+      !all(vapply(layer_classes, .same_classes, logical(1), b = layer_classes[[1L]]))) {
+    stop("Layers of `x` have different class tables; use rasters classified ",
+         "with the same scheme.", call. = FALSE)
+  }
+  resolved <- .resolve_classes(x, scheme)
   fun <- function(v) {
     if (na.rm) v <- v[!is.na(v)]
     if (!length(v) || anyNA(v)) return(NA_integer_)
@@ -134,8 +169,7 @@ modal_mesohabitat <- function(x, ties = c("NA", "lowest_class"), na.rm = TRUE) {
   raw <- x
   levels(raw) <- NULL
   out <- terra::app(raw, fun)
-  scheme <- attr(x, "meso_scheme") %||% meso_scheme_default()
-  out <- .categorize_raster(out, scheme); names(out) <- "modal_mesohabitat"
-  attr(out, "meso_scheme") <- scheme
+  out <- .categorize_raster(out, resolved$classes); names(out) <- "modal_mesohabitat"
+  if (!is.null(resolved$scheme)) attr(out, "meso_scheme") <- resolved$scheme
   out
 }

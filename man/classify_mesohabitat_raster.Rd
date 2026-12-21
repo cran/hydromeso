@@ -44,13 +44,15 @@ does not transform coordinates and emits a message.}
 
 \item{filename}{Optional output filename.}
 
-\item{overwrite}{Permit overwriting \code{filename}.}
+\item{overwrite}{Permit overwriting \code{filename}. When \code{FALSE} (default), an
+existing file is never replaced.}
 
 \item{...}{Additional \code{\link[terra:writeRaster]{terra::writeRaster()}} options.}
 }
 \value{
 A categorical integer \code{SpatRaster} on the (possibly AOI-cropped)
-depth geometry, with a complete class table.
+depth geometry, with a complete class table and a colour table keyed by
+class ID. Both are kept when the raster is written to GeoTIFF.
 }
 \description{
 Supports separate rasters or a selected pair in one multilayer raster. Depth

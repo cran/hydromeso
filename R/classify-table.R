@@ -29,6 +29,22 @@
   out
 }
 
+# Read a delimited text file with readers that treat apostrophes and `#` as
+# ordinary characters: utils::read.csv() for .csv, utils::read.delim() for
+# .tsv, and utils::read.table() with the same quoting rules otherwise.
+.read_table_file <- function(path, ...) {
+  if (!file.exists(path)) stop("Table file does not exist: ", path, call. = FALSE)
+  ext <- tolower(tools::file_ext(path))
+  reader <- switch(ext, csv = utils::read.csv, tsv = utils::read.delim,
+                   utils::read.table)
+  defaults <- list(file = path, header = TRUE, check.names = FALSE,
+                   stringsAsFactors = FALSE)
+  if (!ext %in% c("csv", "tsv")) {
+    defaults <- c(defaults, list(quote = "\"", comment.char = ""))
+  }
+  do.call(reader, utils::modifyList(defaults, list(...)))
+}
+
 .check_output_columns <- function(nms, class_col, label_col, overwrite) {
   if (!is.character(class_col) || length(class_col) != 1L ||
       !nzchar(class_col) || !is.character(label_col) ||
@@ -44,7 +60,8 @@
 
 #' Classify a table of depth and velocity observations
 #'
-#' @param x A data frame, matrix, or path to a CSV file.
+#' @param x A data frame, matrix, or path to a delimited text file (`.csv`,
+#'   `.tsv`, or `.txt`).
 #' @param depth_col,velocity_col Column names or one-based positions.
 #' @param scheme A validated `meso_scheme`.
 #' @param class_col,label_col Names for appended output fields.
@@ -52,7 +69,11 @@
 #'   and classifications only.
 #' @param overwrite Permit replacing existing output columns.
 #' @param dry_threshold,invalid Passed to [classify_mesohabitat_values()].
-#' @param ... Additional arguments passed to [utils::read.csv()] for a path.
+#' @param ... Additional arguments for reading a path: passed to
+#'   [utils::read.csv()] for `.csv`, [utils::read.delim()] for `.tsv`, and
+#'   [utils::read.table()] otherwise. Files are read with a header, without
+#'   altering column names, with `"` as the only quote character and with no
+#'   comment character, so apostrophes and `#` in text fields are kept.
 #' @return A data frame in the original row order.
 #' @seealso [classify_mesohabitat_vector()], [write_mesohabitat()]
 #' @examples
@@ -68,18 +89,11 @@ classify_mesohabitat_table <- function(x, depth_col, velocity_col,
                                        dry_threshold = NULL,
                                        invalid = c("error", "NA"), ...) {
   if (is.character(x) && length(x) == 1L) {
-    if (!file.exists(x)) stop("Table file does not exist: ", x, call. = FALSE)
-    ext <- tolower(tools::file_ext(x))
-    dots <- list(...)
-    if (ext == "tsv" && !"sep" %in% names(dots)) dots$sep <- "\t"
-    if (ext == "csv" && !"sep" %in% names(dots)) dots$sep <- ","
-    x <- do.call(utils::read.table,
-                 c(list(file = x, header = TRUE, check.names = FALSE,
-                        stringsAsFactors = FALSE), dots))
+    x <- .read_table_file(x, ...)
   } else if (is.matrix(x)) {
     x <- as.data.frame(x, stringsAsFactors = FALSE)
   }
-  if (!is.data.frame(x)) stop("`x` must be a data frame, matrix, or CSV path.", call. = FALSE)
+  if (!is.data.frame(x)) stop("`x` must be a data frame, matrix, or delimited text file path.", call. = FALSE)
   dcol <- .resolve_column(x, depth_col, "depth_col")
   vcol <- .resolve_column(x, velocity_col, "velocity_col")
   .check_output_columns(names(x), class_col, label_col, overwrite)

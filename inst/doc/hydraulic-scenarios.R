@@ -17,9 +17,15 @@ plot_mesohabitat(scenarios)
 ## -----------------------------------------------------------------------------
 median_result <- mesohabitat_from_median_hydraulics(depth, velocity)
 names(median_result)
+table(terra::values(median_result$valid_scenarios), useNA = "ifany")
 plot_mesohabitat(median_result$mesohabitat_from_median_hydraulics)
 
 ## -----------------------------------------------------------------------------
 modal_mesohabitat(scenarios, ties = "NA")
-compare_mesohabitat(scenarios[[1]], scenarios[[2]])
+
+## -----------------------------------------------------------------------------
+change <- compare_mesohabitat(scenarios[[1]], scenarios[[2]])
+head(change$transitions)
+change$newly_classified_area_m2
+change$percentage_changed
 

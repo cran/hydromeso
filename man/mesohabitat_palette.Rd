@@ -13,5 +13,9 @@ mesohabitat_palette(scheme = meso_scheme_default())
 A named character vector keyed by class label.
 }
 \description{
-Stable mesohabitat class colors
+Colours are assigned in the order of the scheme's rule table, so each class
+keeps the same colour in every map, whichever classes are present.
+}
+\examples{
+mesohabitat_palette()
 }

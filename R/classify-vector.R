@@ -9,7 +9,9 @@
 #'   [classify_mesohabitat_table()].
 #' @param layer Optional layer name when reading a multi-layer vector dataset.
 #' @param ... Additional arguments passed to [terra::vect()] for a path.
-#' @return A `terra::SpatVector` with integer class and label attributes.
+#' @return A `terra::SpatVector` with an integer class attribute and an
+#'   unordered factor label attribute, matching the table classifier. Vector
+#'   file formats store the label as text.
 #' @seealso [classify_mesohabitat_raster()], [write_mesohabitat()]
 #' @examples
 #' x <- data.frame(x = 1:3, y = 1:3, depth = c(0.2, 0.8, 2),
@@ -41,7 +43,7 @@ classify_mesohabitat_vector <- function(x, depth_col, velocity_col,
     scheme, dry_threshold, invalid
   )
   x[[class_col]] <- ans$mesohabitat_class
-  x[[label_col]] <- as.character(ans$mesohabitat)
+  x[[label_col]] <- ans$mesohabitat
   attr(x, "meso_scheme") <- scheme
   x
 }

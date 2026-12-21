@@ -19,7 +19,8 @@ classify_mesohabitat_table(
 )
 }
 \arguments{
-\item{x}{A data frame, matrix, or path to a CSV file.}
+\item{x}{A data frame, matrix, or path to a delimited text file (\code{.csv},
+\code{.tsv}, or \code{.txt}).}
 
 \item{depth_col, velocity_col}{Column names or one-based positions.}
 
@@ -34,7 +35,11 @@ and classifications only.}
 
 \item{dry_threshold, invalid}{Passed to \code{\link[=classify_mesohabitat_values]{classify_mesohabitat_values()}}.}
 
-\item{...}{Additional arguments passed to \code{\link[utils:read.table]{utils::read.csv()}} for a path.}
+\item{...}{Additional arguments for reading a path: passed to
+\code{\link[utils:read.csv]{utils::read.csv()}} for \code{.csv}, \code{\link[utils:read.delim]{utils::read.delim()}} for \code{.tsv}, and
+\code{\link[utils:read.table]{utils::read.table()}} otherwise. Files are read with a header, without
+altering column names, with \verb{"} as the only quote character and with no
+comment character, so apostrophes and \verb{#} in text fields are kept.}
 }
 \value{
 A data frame in the original row order.

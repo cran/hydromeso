@@ -52,3 +52,7 @@ series <- classify_mesohabitat_series(
 out <- file.path(tempdir(), "hecras_mesohabitat.tif")
 write_mesohabitat(series[[1]], out, sidecar = TRUE, overwrite = TRUE)
 
+## ----hecras-reread------------------------------------------------------------
+reread <- terra::rast(out)
+summarize_mesohabitat(reread)[, c("class_id", "label", "area_m2")]
+

@@ -32,9 +32,14 @@ plot_mesohabitat(scenarios)
 The following operation takes median depth and median velocity first and then
 classifies those two surfaces:
 
+With `na.rm = TRUE`, a cell's medians use only the scenarios in which it is
+wet. The `valid_scenarios` layer counts those scenarios, so cells that are
+rarely wet can be masked:
+
 ```{r}
 median_result <- mesohabitat_from_median_hydraulics(depth, velocity)
 names(median_result)
+table(terra::values(median_result$valid_scenarios), useNA = "ifany")
 plot_mesohabitat(median_result$mesohabitat_from_median_hydraulics)
 ```
 
@@ -44,5 +49,16 @@ lowest class identifier as a deterministic identifier-only convention.
 
 ```{r}
 modal_mesohabitat(scenarios, ties = "NA")
-compare_mesohabitat(scenarios[[1]], scenarios[[2]])
+```
+
+`compare_mesohabitat()` reports nominal transitions between two classified
+rasters. Cells classified in only one scenario, such as cells that dry or newly
+wet, appear as transitions to or from `NA` and count as change. Set
+`include_unclassified = FALSE` to compare only cells classified in both.
+
+```{r}
+change <- compare_mesohabitat(scenarios[[1]], scenarios[[2]])
+head(change$transitions)
+change$newly_classified_area_m2
+change$percentage_changed
 ```
